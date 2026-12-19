@@ -309,6 +309,23 @@ class AdvancementShape(unittest.TestCase):
         data = {"criteria": {"slept": {"trigger": "minecraft:slept_in_bed"}}}
         self.assertEqual(up.convert_advancement(data), data)
 
+    def test_a_non_root_advancement_loses_its_background(self):
+        # 26.3 refuses `display.background` outside a root advancement ("Only
+        # advancement roots can have background") and skips the whole file;
+        # the pin's log showed 14 carried files doing exactly that.
+        data = legacy_advancement()
+        data["display"]["background"] = "minecraft:textures/gui/advancements/backgrounds/stone.png"
+        self.assertNotIn("background", up.convert_advancement(data)["display"])
+
+    def test_a_root_advancement_keeps_its_background(self):
+        data = legacy_advancement()
+        data.pop("parent")
+        data["display"]["background"] = "minecraft:textures/gui/advancements/backgrounds/stone.png"
+        self.assertEqual(
+            up.convert_advancement(data)["display"]["background"],
+            data["display"]["background"],
+        )
+
 
 class EnterBlockShape(unittest.TestCase):
     """26.3 reads an `enter_block` criterion's block as `blocks`.

@@ -1,5 +1,4 @@
 {
-  "parent": "regions_unexplored:spelunker",
   "criteria": {
     "duskmelon": {
       "conditions": {
@@ -11,7 +10,6 @@
     }
   },
   "display": {
-    "background": "regions_unexplored:textures/gui/advancements/backgrounds/argillite.png",
     "description": {
       "translate": "advancements.regions_unexplored.blind_as_a_bat.description"
     },
@@ -23,6 +21,7 @@
       "translate": "advancements.regions_unexplored.blind_as_a_bat.title"
     }
   },
+  "parent": "regions_unexplored:spelunker",
   "requirements": [
     [
       "duskmelon"

@@ -1,5 +1,4 @@
 {
-  "parent": "regions_unexplored:mycologist",
   "criteria": {
     "blue_bioshroom_stem": {
       "conditions": {
@@ -43,7 +42,6 @@
     }
   },
   "display": {
-    "background": "regions_unexplored:textures/gui/advancements/backgrounds/argillite.png",
     "description": {
       "translate": "advancements.regions_unexplored.ancient_specimens.description"
     },
@@ -56,6 +54,7 @@
       "translate": "advancements.regions_unexplored.ancient_specimens.title"
     }
   },
+  "parent": "regions_unexplored:mycologist",
   "requirements": [
     [
       "blue_bioshroom_stem"

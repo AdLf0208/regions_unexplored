@@ -23,13 +23,7 @@ import upgrade_shapes
 
 PORT = Path(__file__).resolve().parent.parent
 CONTENT = Path(os.environ.get("RU_CONTENT", PORT / "content" / "carry"))
-JAR = Path(
-    os.environ.get(
-        "RU_JAR",
-        PORT.parent / "_shared" / "carry-work" / "regions_unexplored"
-        / "regions_unexplored-neoforge-1.21.1-0.5.9.jar",
-    )
-)
+JAR = Path(os.environ.get("RU_JAR") or upgrade_shapes.default_jar())
 PREPARED = Path(
     os.environ.get("HORIZON_RES", "/home/adlf/Desktop/horizon/.local/horizon-client/26.3")
 )

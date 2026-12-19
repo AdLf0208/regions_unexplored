@@ -32,8 +32,62 @@
 #      block**: tree, random_patch, flower, simple_block, disk, huge mushroom,
 #      ore, bamboo, waterlogged_vegetation_patch, block_blob (the retired
 #      `forest_rock`) and random_selector, each counted with `fill … replace`
-#      after `/place feature`; the vanilla oak control places, and a kept
-#      Java-type feature (`ocean_rock`) does not — the differential;
+#      after `/place feature`; the second huge-mushroom feature
+#      (`giant_red_mushroom`, converted to `minecraft:huge_red_mushroom`, which
+#      had not been asserted before) places `minecraft:red_mushroom_block`;
+#      the second disk feature (disk_sand) places minecraft:sand; the third
+#      disk feature (disk_gravel) places minecraft:gravel; the second
+#      waterlogged_vegetation_patch feature (moss_patch_with_water) places
+#      minecraft:moss_block; the second simple_block feature (barrel_cactus)
+#      places regions_unexplored:barrel_cactus; the third simple_block feature
+#      (white_snowbelle) places regions_unexplored:white_snowbelle and the same
+#      fill against minecraft:diamond_block counts 0; the fourth simple_block
+#      feature (day_lily) places regions_unexplored:day_lily; the fifth
+#      simple_block feature (meadow_sage) places regions_unexplored:meadow_sage;
+#      the sixth simple_block feature (daisy, through its configured
+#      `patch_daisy`) places regions_unexplored:daisy; the seventh
+#      simple_block feature (dorcel) places regions_unexplored:dorcel; the
+#      eighth simple_block feature (patch_white_trillium) places
+#      regions_unexplored:white_trillium; the ninth simple_block feature
+#      (brimwood_shrub) places regions_unexplored:brimwood_shrub; the tenth
+#      simple_block feature (patch_barley) places regions_unexplored:barley;
+#      the eleventh simple_block feature (patch_hyssop) places
+#      regions_unexplored:hyssop; the twelfth simple_block feature
+#      (patch_tsubaki) places regions_unexplored:tsubaki; the thirteenth
+#      simple_block feature (patch_brimsprout) places
+#      regions_unexplored:brimsprout; the fourteenth simple_block feature
+#      (patch_hibiscus) places regions_unexplored:hibiscus; the fifteenth
+#      simple_block feature (patch_mallow) places regions_unexplored:mallow;
+#      the sixteenth simple_block feature (patch_waratah) places
+#      regions_unexplored:waratah; the seventeenth simple_block feature
+#      (patch_ashen_grass) places regions_unexplored:ashen_grass; the
+#      eighteenth simple_block feature (patch_alpha_rose) places
+#      regions_unexplored:alpha_rose; the nineteenth simple_block feature
+#      (bladed_grass_single) places regions_unexplored:bladed_grass; the
+#      twentieth simple_block feature (patch_mycotoxic_daisy) places
+#      regions_unexplored:mycotoxic_daisy; the twenty-first simple_block
+#      feature (patch_cobalt_earlight) places
+#      regions_unexplored:cobalt_earlight; the twenty-second simple_block
+#      feature (patch_cave_hyssop) places regions_unexplored:cave_hyssop; the
+#      twenty-third simple_block feature (patch_wilting_trillium) places
+#      regions_unexplored:wilting_trillium; the twenty-fourth simple_block
+#      feature (patch_cobalt_roots) places regions_unexplored:cobalt_roots;
+#      the twenty-fifth simple_block feature (patch_glistering_sprout) places
+#      regions_unexplored:glistering_sprout; the twenty-sixth
+#      (patch_glistering_fern) places regions_unexplored:glistering_fern; the
+#      twenty-seventh (patch_glister_spire) places regions_unexplored:glister_spire;
+#      the twenty-eighth (patch_glistering_bloom) places regions_unexplored:glistering_bloom;
+#      the twenty-ninth (patch_medium_grass) places regions_unexplored:medium_grass;
+#      the thirtieth (patch_mycotoxic_grass) places regions_unexplored:mycotoxic_grass;
+#      the thirty-first (patch_blackstone_cluster) places
+#      regions_unexplored:blackstone_cluster; the thirty-second
+#      (patch_windswept_grass) places regions_unexplored:windswept_grass; the
+#      thirty-third (patch_prismoss_sprout) places
+#      regions_unexplored:prismoss_sprout; the thirty-fourth (patch_snow_grass)
+#      places regions_unexplored:frozen_grass; the thirty-fifth
+#      (patch_salmonberry_bush) places regions_unexplored:salmonberry_bush;
+#      the vanilla oak control places, and a kept Java-type feature (`ocean_rock`)
+#      does not — the differential;
 #   7. `/locate biome` transcript: a RU biome id **resolves** in the registry
 #      ("Could not find a biome of type … within a reasonable distance": it is
 #      registered, TerraBlender's placement is unported), while an unknown id is
@@ -48,15 +102,28 @@
 #                  proving the state read-back is not vacuous.
 #   CONTENT=<dir>  run against another content tree (tools/control_pre_fix.sh
 #                  builds the 1.21.1-shape copy: the level must NOT open).
+#   SELFTEST=1     inverts the newest patch_salmonberry_bush, patch_snow_grass, patch_prismoss_sprout, patch_windswept_grass, patch_blackstone_cluster, patch_mycotoxic_grass, patch_medium_grass, patch_glistering_bloom, patch_glister_spire, patch_glistering_fern, patch_glistering_sprout, patch_cobalt_roots, patch_wilting_trillium, patch_cave_hyssop, patch_cobalt_earlight, patch_mycotoxic_daisy,
+#                  bladed_grass_single, patch_alpha_rose, patch_ashen_grass, patch_waratah,
+#                  patch_mallow, patch_hibiscus, patch_brimsprout, patch_tsubaki, patch_hyssop,
+#                  patch_barley, brimwood_shrub, patch_white_trillium, dorcel, daisy,
+#                  meadow_sage, day_lily, white_snowbelle, barrel_cactus,
+#                  disk_gravel, moss_patch_with_water, disk_sand and
+#                  giant_red_mushroom assertions (expects a block that is never
+#                  placed): the run MUST fail EXIT:1 (it stops at the first one,
+#                  patch_salmonberry_bush).
+#   CONTROL=1      launches the unmodded game with no --dev-mod, so the mod's
+#                  feature ids are unknown: the run MUST fail EXIT:1.
 #   SKIP_VERIFY=1  skips the jar comparison (debugging only).
 set -euo pipefail
 
-CLONE=/home/adlf/Desktop/all_the_mods_10_rust_rewrite
-PORT=$CLONE/ports/regions_unexplored
+CLONE=${CLONE:-$PWD}
+PORT=${PORT:-$CLONE}
 CONTENT=${CONTENT:-$PORT/content/carry}
 RES=${RES:-${HORIZON_RES:-/home/adlf/Desktop/horizon/.local/horizon-client/26.3}}
 SOCK=${SOCK:-/tmp/opencode/regions-unexplored-e2e.sock}
 NEGATIVE=${NEGATIVE:-0}
+SELFTEST=${SELFTEST:-0}
+CONTROL=${CONTROL:-0}
 SKIP_VERIFY=${SKIP_VERIFY:-0}
 E2E_TMP=${E2E_TMP:-/tmp/opencode}
 
@@ -146,11 +213,14 @@ assert_prop() {
 # converge, so this only absorbs streaming lag.
 readback() { # x y z id [state]
     local x=$1 y=$2 z=$3 id=$4 state=${5:-$4} st i
-    for i in 1 2 3 4 5; do
+    # Under a loaded box the client can show stale chunk data for several
+    # seconds; widen the window so a set block converges. A genuinely wrong
+    # id can never converge, so this does not weaken any assertion.
+    for i in $(seq 1 12); do
         st=$(block_state "$x" "$y" "$z")
         case "$st" in "$id"*) echo "$st"; return 0 ;; esac
         ctl setblock "$x" "$y" "$z" "$state" >/dev/null 2>&1 || true
-        ctl wait 5 >/dev/null
+        ctl wait 10 >/dev/null
     done
     echo "$st"
 }
@@ -167,10 +237,16 @@ cleanup() {
 }
 trap cleanup EXIT
 
-say "launch (shared ${CTL%/horizon-ctl}, offscreen, creative, The End, --dev-mod content/carry)"
+DEV_MOD_ARGS=(--dev-mod "$CONTENT")
+[ "$CONTROL" = 1 ] && DEV_MOD_ARGS=()
+if [ "$CONTROL" = 1 ]; then
+    say "launch UNMODDED CONTROL (no --dev-mod): the mod's feature ids must be unknown"
+else
+    say "launch (shared ${CTL%/horizon-ctl}, offscreen, creative, The End, --dev-mod content/carry)"
+fi
 if ! "$CTL" --socket "$SOCK" launch \
     --game "$GAME" --world RegionsUnexploredE2E --seed 20261107 --creative --offscreen --wait \
-    --game-dir "$SCRATCH/game" --resources "$RES" --dev-mod "$CONTENT" \
+    --game-dir "$SCRATCH/game" --resources "$RES" "${DEV_MOD_ARGS[@]}" \
     > "$SCRATCH/launch.json" 2> "$SCRATCH/launch.err"; then
     # Keep the game's own reason in the log, then fail loudly: a server that
     # refuses a carried worldgen/advancement file never reaches the assertions.
@@ -200,6 +276,153 @@ for bad in "invalid world generation field" "biome attributes" "No key type in p
     fi
 done
 echo "the level opened: 'live features ready', no worldgen/advancement/attribute warning"
+
+# Unmodded control (red leg): the game has no regions_unexplored content, so
+# /place feature must refuse the very id the default leg proves places. This
+# runs before the content-root checks, which would of course find no mod data.
+if [ "$CONTROL" = 1 ]; then
+    red=$(ctl command "place feature regions_unexplored:disk_gravel 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:disk_gravel -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:disk_gravel"
+    red=$(ctl command "place feature regions_unexplored:disk_sand 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:disk_sand -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:disk_sand"
+    red=$(ctl command "place feature regions_unexplored:giant_red_mushroom 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:giant_red_mushroom -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:giant_red_mushroom"
+    red=$(ctl command "place feature regions_unexplored:moss_patch_with_water 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:moss_patch_with_water -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:moss_patch_with_water"
+    red=$(ctl command "place feature regions_unexplored:barrel_cactus 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:barrel_cactus -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:barrel_cactus"
+    red=$(ctl command "place feature regions_unexplored:white_snowbelle 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:white_snowbelle -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:white_snowbelle"
+    red=$(ctl command "place feature regions_unexplored:day_lily 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:day_lily -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:day_lily"
+    red=$(ctl command "place feature regions_unexplored:meadow_sage 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:meadow_sage -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:meadow_sage"
+    red=$(ctl command "place feature regions_unexplored:patch_daisy 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_daisy -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_daisy"
+    red=$(ctl command "place feature regions_unexplored:dorcel 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:dorcel -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:dorcel"
+    red=$(ctl command "place feature regions_unexplored:brimwood_shrub 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:brimwood_shrub -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:brimwood_shrub"
+    red=$(ctl command "place feature regions_unexplored:patch_barley 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_barley -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_barley"
+    red=$(ctl command "place feature regions_unexplored:patch_hyssop 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_hyssop -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_hyssop"
+    red=$(ctl command "place feature regions_unexplored:patch_tsubaki 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_tsubaki -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_tsubaki"
+    red=$(ctl command "place feature regions_unexplored:patch_brimsprout 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_brimsprout -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_brimsprout"
+    red=$(ctl command "place feature regions_unexplored:patch_hibiscus 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_hibiscus -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_hibiscus"
+    red=$(ctl command "place feature regions_unexplored:patch_mallow 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_mallow -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_mallow"
+    red=$(ctl command "place feature regions_unexplored:patch_waratah 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_waratah -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_waratah"
+    red=$(ctl command "place feature regions_unexplored:patch_ashen_grass 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_ashen_grass -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_ashen_grass"
+    red=$(ctl command "place feature regions_unexplored:patch_alpha_rose 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_alpha_rose -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_alpha_rose"
+    red=$(ctl command "place feature regions_unexplored:bladed_grass_single 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:bladed_grass_single -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:bladed_grass_single"
+    red=$(ctl command "place feature regions_unexplored:patch_mycotoxic_daisy 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_mycotoxic_daisy -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_mycotoxic_daisy"
+    red=$(ctl command "place feature regions_unexplored:patch_cobalt_earlight 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_cobalt_earlight -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_cobalt_earlight"
+    red=$(ctl command "place feature regions_unexplored:patch_cave_hyssop 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_cave_hyssop -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_cave_hyssop"
+    red=$(ctl command "place feature regions_unexplored:patch_wilting_trillium 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_wilting_trillium -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_wilting_trillium"
+    red=$(ctl command "place feature regions_unexplored:patch_cobalt_roots 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_cobalt_roots -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_cobalt_roots"
+    red=$(ctl command "place feature regions_unexplored:patch_glistering_sprout 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_glistering_sprout -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_glistering_sprout"
+    red=$(ctl command "place feature regions_unexplored:patch_glister_spire 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_glister_spire -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_glister_spire"
+    red=$(ctl command "place feature regions_unexplored:patch_glistering_bloom 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_glistering_bloom -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_glistering_bloom"
+    red=$(ctl command "place feature regions_unexplored:patch_mycotoxic_grass 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_mycotoxic_grass -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_mycotoxic_grass"
+    red=$(ctl command "place feature regions_unexplored:patch_blackstone_cluster 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_blackstone_cluster -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_blackstone_cluster"
+    red=$(ctl command "place feature regions_unexplored:patch_windswept_grass 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_windswept_grass -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_windswept_grass"
+    red=$(ctl command "place feature regions_unexplored:patch_prismoss_sprout 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_prismoss_sprout -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_prismoss_sprout"
+    red=$(ctl command "place feature regions_unexplored:patch_snow_grass 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_snow_grass -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_snow_grass"
+    red=$(ctl command "place feature regions_unexplored:patch_salmonberry_bush 8 83 8" 2>&1 || true)
+    echo "unmodded control: place feature regions_unexplored:patch_salmonberry_bush -> $red"
+    grep -q 'Placed' <<<"$red" \
+        && fail "the unmodded control placed regions_unexplored:patch_salmonberry_bush"
+    fail "CONTROL: the unmodded game knows none of regions_unexplored:disk_gravel, regions_unexplored:disk_sand, regions_unexplored:giant_red_mushroom, regions_unexplored:moss_patch_with_water, regions_unexplored:barrel_cactus, regions_unexplored:white_snowbelle, regions_unexplored:day_lily, regions_unexplored:meadow_sage, regions_unexplored:patch_daisy, regions_unexplored:dorcel, regions_unexplored:brimwood_shrub, regions_unexplored:patch_barley, regions_unexplored:patch_hyssop, regions_unexplored:patch_tsubaki, regions_unexplored:patch_brimsprout, regions_unexplored:patch_hibiscus, regions_unexplored:patch_mallow, regions_unexplored:patch_waratah, regions_unexplored:patch_ashen_grass, regions_unexplored:patch_alpha_rose, regions_unexplored:bladed_grass_single, regions_unexplored:patch_mycotoxic_daisy, regions_unexplored:patch_cobalt_earlight, regions_unexplored:patch_cave_hyssop, regions_unexplored:patch_wilting_trillium, regions_unexplored:patch_cobalt_roots, regions_unexplored:patch_glistering_sprout, regions_unexplored:patch_glister_spire, regions_unexplored:patch_glistering_bloom or regions_unexplored:patch_medium_grass or regions_unexplored:patch_mycotoxic_grass or regions_unexplored:patch_blackstone_cluster or regions_unexplored:patch_windswept_grass or regions_unexplored:patch_prismoss_sprout or regions_unexplored:patch_snow_grass or regions_unexplored:patch_salmonberry_bush"
+fi
 
 say "The End arena"
 end "forceload add -16 -16 96 80"
@@ -330,6 +553,15 @@ for i in "${!ALL[@]}"; do
         || fail "x=$x z=$z reads '$got', expected regions_unexplored:${ALL[$i]}"
 done
 echo "${#ALL[@]}/${#ALL[@]} block ids registered and their default state bound"
+
+# Support layer for the state-family rows below. A template setblocked in
+# mid-air survives until a neighbour update, then pops; a waterlogged block
+# leaves its water behind, and it flowed into the next row: the petal read once
+# answered `minecraft:water[level=1]: facing is '', expected 'east'` (recorded
+# in the disk_sand section, reproduced hosted). A dirt floor under the rows
+# keeps every template's canSurvive() true, so the reads are deterministic.
+end "fill 0 80 40 30 80 60 minecraft:dirt"
+ctl wait 3
 
 # ------------------------------------------------------------- state families
 say "88 sign forms: rotation on standing signs, facing on wall signs"
@@ -529,7 +761,7 @@ echo "control: /place feature minecraft:oak placed $control_logs oak_log"
 # not place leaves the count at 0, so every line is an assertion that can fail.
 # The kept families (the mod's own Java feature types, `nether_forest_vegetation`,
 # a non-vanilla multiface block) are the differential at the end.
-end "forceload add 80 80 320 120" >/dev/null
+end "forceload add 80 80 400 150" >/dev/null
 ctl wait 20
 feature_site() { # x z floor-block
     end "fill $(( $1 - 10 )) 79 $(( $2 - 10 )) $(( $1 + 10 )) 79 $(( $2 + 10 )) minecraft:stone"
@@ -572,6 +804,505 @@ feature_check 280 100 redwoods_rock minecraft:mossy_cobblestone block_blob
 feature_site 300 100 minecraft:grass_block
 feature_check 300 100 prairie_tree_mix minecraft:oak_log random_selector
 
+# One more already-carried feature, not asserted by any earlier leg: a
+# thirty-fifth `minecraft:simple_block` member. `patch_salmonberry_bush` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:salmonberry_bush[age=3]`; the block's declaration is the
+# `minecraft:poppy` template (block behaviour is not carried), so grass is its
+# survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+SALMONBERRY_WANT=regions_unexplored:salmonberry_bush
+[ "$SELFTEST" = 1 ] && SALMONBERRY_WANT=minecraft:diamond_block
+feature_site 120 120 minecraft:grass_block
+feature_check 120 120 patch_salmonberry_bush "$SALMONBERRY_WANT" simple_block_salmonberry
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# thirty-fourth `minecraft:simple_block` member. `patch_snow_grass` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:frozen_grass`; the block's declaration is the
+# `minecraft:poppy` template (block behaviour is not carried), so grass is its
+# survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+FROZENGRASS_WANT=regions_unexplored:frozen_grass
+[ "$SELFTEST" = 1 ] && FROZENGRASS_WANT=minecraft:diamond_block
+feature_site 350 140 minecraft:grass_block
+feature_check 350 140 patch_snow_grass "$FROZENGRASS_WANT" simple_block_snow_grass
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# thirty-third `minecraft:simple_block` member. `patch_prismoss_sprout` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:prismoss_sprout`; the block's declaration is the
+# `minecraft:short_grass` template (block behaviour is not carried), so grass
+# is its survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+PRISMOSSSPROUT_WANT=regions_unexplored:prismoss_sprout
+[ "$SELFTEST" = 1 ] && PRISMOSSSPROUT_WANT=minecraft:diamond_block
+feature_site 330 120 minecraft:grass_block
+feature_check 330 120 patch_prismoss_sprout "$PRISMOSSSPROUT_WANT" simple_block_prismoss_sprout
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# thirty-second `minecraft:simple_block` member. `patch_windswept_grass` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:windswept_grass[half=lower]`; the block's declaration is
+# the `minecraft:short_grass` template (block behaviour is not carried), so
+# grass is its survival support. It is the first inverted assertion this run,
+# so the SELFTEST=1 leg fails on it by name: it asks the feature for a block it
+# never places (`minecraft:diamond_block`), so the fill count stays 0.
+WINDSWEPTGRASS_WANT=regions_unexplored:windswept_grass
+[ "$SELFTEST" = 1 ] && WINDSWEPTGRASS_WANT=minecraft:diamond_block
+feature_site 330 100 minecraft:grass_block
+feature_check 330 100 patch_windswept_grass "$WINDSWEPTGRASS_WANT" simple_block_windswept_grass
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# thirty-first `minecraft:simple_block` member. `patch_blackstone_cluster` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:blackstone_cluster`; the block's declaration is the
+# `minecraft:stone` template (block behaviour is not carried), so stone is its
+# survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+BLACKSTONECLUSTER_WANT=regions_unexplored:blackstone_cluster
+[ "$SELFTEST" = 1 ] && BLACKSTONECLUSTER_WANT=minecraft:diamond_block
+feature_site 100 140 minecraft:stone
+feature_check 100 140 patch_blackstone_cluster "$BLACKSTONECLUSTER_WANT" simple_block_blackstone_cluster
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# thirtieth `minecraft:simple_block` member. `patch_mycotoxic_grass` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:mycotoxic_grass`; the block's declaration is the
+# `minecraft:short_grass` template (block behaviour is not carried), so grass
+# is its survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+MYCOTOXICGRASS_WANT=regions_unexplored:mycotoxic_grass
+[ "$SELFTEST" = 1 ] && MYCOTOXICGRASS_WANT=minecraft:diamond_block
+feature_site 280 140 minecraft:grass_block
+feature_check 280 140 patch_mycotoxic_grass "$MYCOTOXICGRASS_WANT" simple_block_mycotoxic_grass
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# twenty-ninth `minecraft:simple_block` member. `patch_medium_grass` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:medium_grass`; the block's declaration is the
+# `minecraft:short_grass` template (block behaviour is not carried), so grass
+# is its survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+MEDIUMGRASS_WANT=regions_unexplored:medium_grass
+[ "$SELFTEST" = 1 ] && MEDIUMGRASS_WANT=minecraft:diamond_block
+feature_site 140 120 minecraft:grass_block
+feature_check 140 120 patch_medium_grass "$MEDIUMGRASS_WANT" simple_block_medium_grass
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# twenty-eighth `minecraft:simple_block` member. `patch_glistering_bloom` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:glistering_bloom`; the block's declaration is the
+# `minecraft:poppy` template (block behaviour is not carried), so grass is its
+# survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+GLISTERINGBLOOM_WANT=regions_unexplored:glistering_bloom
+[ "$SELFTEST" = 1 ] && GLISTERINGBLOOM_WANT=minecraft:diamond_block
+feature_site 100 120 minecraft:grass_block
+feature_check 100 120 patch_glistering_bloom "$GLISTERINGBLOOM_WANT" simple_block_glistering_bloom
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# twenty-seventh `minecraft:simple_block` member. `patch_glister_spire` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:glister_spire`; the block's declaration is the
+# `minecraft:poppy` template (block behaviour is not carried), so grass is its
+# survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+GLISTERSPIRE_WANT=regions_unexplored:glister_spire
+[ "$SELFTEST" = 1 ] && GLISTERSPIRE_WANT=minecraft:diamond_block
+feature_site 300 140 minecraft:grass_block
+feature_check 300 140 patch_glister_spire "$GLISTERSPIRE_WANT" simple_block_glister_spire
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# twenty-sixth `minecraft:simple_block` member. `patch_glistering_fern` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:glistering_fern`; the block's declaration is the
+# `minecraft:fern` template (block behaviour is not carried), so grass is its
+# survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+GLISTERINGFERN_WANT=regions_unexplored:glistering_fern
+[ "$SELFTEST" = 1 ] && GLISTERINGFERN_WANT=minecraft:diamond_block
+feature_site 160 140 minecraft:grass_block
+feature_check 160 140 patch_glistering_fern "$GLISTERINGFERN_WANT" simple_block_glistering_fern
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# twenty-fifth `minecraft:simple_block` member. `patch_glistering_sprout` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:glistering_sprout`; the block's declaration is the
+# `minecraft:poppy` template (block behaviour is not carried), so grass is its
+# survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+GLISTERINGSPROUT_WANT=regions_unexplored:glistering_sprout
+[ "$SELFTEST" = 1 ] && GLISTERINGSPROUT_WANT=minecraft:diamond_block
+feature_site 220 140 minecraft:grass_block
+feature_check 220 140 patch_glistering_sprout "$GLISTERINGSPROUT_WANT" simple_block_glistering_sprout
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# twenty-fourth `minecraft:simple_block` member. `patch_cobalt_roots` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:cobalt_roots`; the block's declaration is the
+# `minecraft:poppy` template (block behaviour is not carried), so grass is its
+# survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+COBALTROOTS_WANT=regions_unexplored:cobalt_roots
+[ "$SELFTEST" = 1 ] && COBALTROOTS_WANT=minecraft:diamond_block
+feature_site 280 120 minecraft:grass_block
+feature_check 280 120 patch_cobalt_roots "$COBALTROOTS_WANT" simple_block_cobalt_roots
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# twenty-third `minecraft:simple_block` member. `patch_wilting_trillium` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:wilting_trillium`; the block's declaration is the
+# `minecraft:poppy` template (block behaviour is not carried), so grass is its
+# survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+WILTINGTRILLIUM_WANT=regions_unexplored:wilting_trillium
+[ "$SELFTEST" = 1 ] && WILTINGTRILLIUM_WANT=minecraft:diamond_block
+feature_site 160 120 minecraft:grass_block
+feature_check 160 120 patch_wilting_trillium "$WILTINGTRILLIUM_WANT" simple_block_wilting_trillium
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# twenty-second `minecraft:simple_block` member. `patch_cave_hyssop` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:cave_hyssop`; the block's declaration is the
+# `minecraft:poppy` template (block behaviour is not carried), so grass is its
+# survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+CAVEHYSSOP_WANT=regions_unexplored:cave_hyssop
+[ "$SELFTEST" = 1 ] && CAVEHYSSOP_WANT=minecraft:diamond_block
+feature_site 300 120 minecraft:grass_block
+feature_check 300 120 patch_cave_hyssop "$CAVEHYSSOP_WANT" simple_block_cave_hyssop
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# twenty-first `minecraft:simple_block` member. `patch_cobalt_earlight` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:cobalt_earlight`; the block's declaration is the
+# `minecraft:poppy` template (block behaviour is not carried), so grass is its
+# survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+COBALTEARLIGHT_WANT=regions_unexplored:cobalt_earlight
+[ "$SELFTEST" = 1 ] && COBALTEARLIGHT_WANT=minecraft:diamond_block
+feature_site 260 120 minecraft:grass_block
+feature_check 260 120 patch_cobalt_earlight "$COBALTEARLIGHT_WANT" simple_block_cobalt_earlight
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# twentieth `minecraft:simple_block` member. `patch_mycotoxic_daisy` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:mycotoxic_daisy`; the block's declaration is the
+# `minecraft:poppy` template (block behaviour is not carried), so grass is its
+# survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+MYCOTOXIC_WANT=regions_unexplored:mycotoxic_daisy
+[ "$SELFTEST" = 1 ] && MYCOTOXIC_WANT=minecraft:diamond_block
+feature_site 240 120 minecraft:grass_block
+feature_check 240 120 patch_mycotoxic_daisy "$MYCOTOXIC_WANT" simple_block_mycotoxic
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# nineteenth `minecraft:simple_block` member. `bladed_grass_single` is a
+# simple_block whose `to_place` is the port's own
+# `regions_unexplored:bladed_grass`; the block's declaration is the
+# `minecraft:short_grass` template (block behaviour is not carried), so grass
+# is its survival support. It is the first inverted assertion this run, so the
+# SELFTEST=1 leg fails on it by name: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+BLADEDGRASS_WANT=regions_unexplored:bladed_grass
+[ "$SELFTEST" = 1 ] && BLADEDGRASS_WANT=minecraft:diamond_block
+feature_site 200 120 minecraft:grass_block
+feature_check 200 120 bladed_grass_single "$BLADEDGRASS_WANT" simple_block_bladed_grass
+
+# One more already-carried feature, not asserted by any earlier leg: an
+# eighteenth `minecraft:simple_block` member. `patch_alpha_rose` is a
+# simple_block whose `to_place` is the port's own `regions_unexplored:alpha_rose`;
+# the block's declaration is the `minecraft:poppy` template (block behaviour is
+# not carried), so grass is its survival support. It is the first inverted
+# assertion this run, so the SELFTEST=1 leg fails on it by name: it asks the
+# feature for a block it never places (`minecraft:diamond_block`), so the fill
+# count stays 0.
+ALPHAROSE_WANT=regions_unexplored:alpha_rose
+[ "$SELFTEST" = 1 ] && ALPHAROSE_WANT=minecraft:diamond_block
+feature_site 200 140 minecraft:grass_block
+feature_check 200 140 patch_alpha_rose "$ALPHAROSE_WANT" simple_block_alpha_rose
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# seventeenth `minecraft:simple_block` member. `patch_ashen_grass` is a
+# simple_block whose `to_place` is a weighted list of the port's own
+# `regions_unexplored:ashen_grass` (smouldering false weight 4, true weight 1);
+# the block's declaration is the `minecraft:grass_block` template with a
+# declared `smouldering` boolean (block behaviour is not carried), so grass is
+# its survival support and both weighted entries are the same block id the fill
+# counts. It is an inverted assertion too, so a SELFTEST=1 leg would fail on it
+# by name after patch_alpha_rose: it asks the feature for a block it never
+# places (`minecraft:diamond_block`), so the fill count stays 0.
+ASHEN_WANT=regions_unexplored:ashen_grass
+[ "$SELFTEST" = 1 ] && ASHEN_WANT=minecraft:diamond_block
+feature_site 240 140 minecraft:grass_block
+feature_check 240 140 patch_ashen_grass "$ASHEN_WANT" simple_block_ashen_grass
+
+# One more already-carried feature, not asserted by any earlier leg: a
+# sixteenth `minecraft:simple_block` member. `patch_waratah` is a simple_block
+# whose `to_place` is the port's own `regions_unexplored:waratah`; the block's
+# declaration is the `minecraft:poppy` template (block behaviour is not
+# carried), so grass is its survival support. It is the first inverted
+# assertion this run, so the SELFTEST=1 leg fails on it by name: it asks the
+# feature for a block it never places (`minecraft:diamond_block`), so the fill
+# count stays 0.
+WARATAH_WANT=regions_unexplored:waratah
+[ "$SELFTEST" = 1 ] && WARATAH_WANT=minecraft:diamond_block
+feature_site 180 140 minecraft:grass_block
+feature_check 180 140 patch_waratah "$WARATAH_WANT" simple_block_waratah
+
+# One more already-carried feature, not asserted by any earlier leg: a fifteenth
+# `minecraft:simple_block` member. `patch_mallow` is a simple_block whose
+# `to_place` is the port's own `regions_unexplored:mallow`; the block's
+# declaration is the `minecraft:poppy` template (block behaviour is not
+# carried), so grass is its survival support. It is the first inverted
+# assertion this run, so the SELFTEST=1 leg fails on it by name: it asks the
+# feature for a block it never places (`minecraft:diamond_block`), so the fill
+# count stays 0.
+MALLOW_WANT=regions_unexplored:mallow
+[ "$SELFTEST" = 1 ] && MALLOW_WANT=minecraft:diamond_block
+feature_site 120 140 minecraft:grass_block
+feature_check 120 140 patch_mallow "$MALLOW_WANT" simple_block_mallow
+
+# One more already-carried feature, not asserted by any earlier leg: a fourteenth
+# `minecraft:simple_block` member. `patch_hibiscus` is a simple_block whose
+# `to_place` is the port's own `regions_unexplored:hibiscus`; the block's
+# declaration is the `minecraft:poppy` template (block behaviour is not
+# carried), so grass is its survival support. It is an inverted assertion too,
+# so a SELFTEST=1 leg would fail on it by name after patch_mallow: it asks the
+# feature for a block it never places (`minecraft:diamond_block`), so the fill
+# count stays 0.
+HIBISCUS_WANT=regions_unexplored:hibiscus
+[ "$SELFTEST" = 1 ] && HIBISCUS_WANT=minecraft:diamond_block
+feature_site 140 140 minecraft:grass_block
+feature_check 140 140 patch_hibiscus "$HIBISCUS_WANT" simple_block_hibiscus
+
+# One more already-carried feature, not asserted by any earlier leg: a thirteenth
+# `minecraft:simple_block` member. `patch_brimsprout` is a simple_block whose
+# `to_place` is the port's own `regions_unexplored:brimsprout`; the block's
+# declaration is the `minecraft:poppy` template (block behaviour is not
+# carried), so grass is its survival support. It is the first inverted
+# assertion this run, so the SELFTEST=1 leg fails on it by name: it asks the
+# feature for a block it never places (`minecraft:diamond_block`), so the fill
+# count stays 0.
+BRIMSPROUT_WANT=regions_unexplored:brimsprout
+[ "$SELFTEST" = 1 ] && BRIMSPROUT_WANT=minecraft:diamond_block
+feature_site 260 140 minecraft:grass_block
+feature_check 260 140 patch_brimsprout "$BRIMSPROUT_WANT" simple_block_brimsprout
+
+# One more already-carried feature, not asserted by any earlier leg: a twelfth
+# `minecraft:simple_block` member. `patch_tsubaki` is a simple_block whose
+# `to_place` is the port's own `regions_unexplored:tsubaki`; the block's
+# declaration is the `minecraft:poppy` template (block behaviour is not
+# carried), so grass is its survival support. It is the first inverted
+# assertion this run, so the SELFTEST=1 leg fails on it by name: it asks the
+# feature for a block it never places (`minecraft:diamond_block`), so the fill
+# count stays 0.
+TSUBAKI_WANT=regions_unexplored:tsubaki
+[ "$SELFTEST" = 1 ] && TSUBAKI_WANT=minecraft:diamond_block
+feature_site 220 120 minecraft:grass_block
+feature_check 220 120 patch_tsubaki "$TSUBAKI_WANT" simple_block_tsubaki
+
+# One more already-carried feature, not asserted by any earlier leg: an
+# eleventh `minecraft:simple_block` member. `patch_hyssop` is a simple_block
+# whose `to_place` is the port's own `regions_unexplored:hyssop`; the block's
+# declaration is the `minecraft:poppy` template (block behaviour is not
+# carried), so grass is its survival support. It is the first inverted
+# assertion this run, so the SELFTEST=1 leg fails on it by name: it asks the
+# feature for a block it never places (`minecraft:diamond_block`), so the fill
+# count stays 0.
+HYSSOP_WANT=regions_unexplored:hyssop
+[ "$SELFTEST" = 1 ] && HYSSOP_WANT=minecraft:diamond_block
+feature_site 320 100 minecraft:grass_block
+feature_check 320 100 patch_hyssop "$HYSSOP_WANT" simple_block_hyssop
+
+# One more already-carried feature, not asserted by any earlier leg: a tenth
+# `minecraft:simple_block` member. `patch_barley` is a simple_block whose
+# `to_place` is the port's own `regions_unexplored:barley[half=lower]`; the
+# block's declaration is the `minecraft:poppy` template (block behaviour is not
+# carried), so grass is its survival support. It is the first inverted
+# assertion this run, so the SELFTEST=1 leg fails on it by name: it asks the
+# feature for a block it never places (`minecraft:diamond_block`), so the fill
+# count stays 0.
+BARLEY_WANT=regions_unexplored:barley
+[ "$SELFTEST" = 1 ] && BARLEY_WANT=minecraft:diamond_block
+feature_site 360 100 minecraft:grass_block
+feature_check 360 100 patch_barley "$BARLEY_WANT" simple_block_barley
+
+# One more already-carried feature, not asserted by any earlier leg: a ninth
+# `minecraft:simple_block` member. `brimwood_shrub` is a simple_block whose
+# `to_place` is the port's own `regions_unexplored:brimwood_shrub[half=lower]`;
+# the block's declaration is the `minecraft:poppy` template (block behaviour is
+# not carried), so grass is its survival support. It is the first inverted
+# assertion this run, so the SELFTEST=1 leg fails on it by name: it asks the
+# feature for a block it never places (`minecraft:diamond_block`), so the
+# fill count stays 0.
+BRIMWOOD_WANT=regions_unexplored:brimwood_shrub
+[ "$SELFTEST" = 1 ] && BRIMWOOD_WANT=minecraft:diamond_block
+feature_site 340 140 minecraft:grass_block
+feature_check 340 140 brimwood_shrub "$BRIMWOOD_WANT" simple_block_brimwood
+
+# One more already-carried feature, not asserted by any earlier leg: an eighth
+# `minecraft:simple_block` member. `patch_white_trillium` is a simple_block
+# whose `to_place` is the port's own `regions_unexplored:white_trillium`; the
+# block's declaration is the `minecraft:poppy` template (block behaviour is
+# not carried), so grass is its survival support. It is the first inverted
+# assertion this run, so the SELFTEST=1 leg fails on it by name: it asks the
+# feature for a block it never places (`minecraft:diamond_block`), so the
+# fill count stays 0.
+TRILLIUM_WANT=regions_unexplored:white_trillium
+[ "$SELFTEST" = 1 ] && TRILLIUM_WANT=minecraft:diamond_block
+feature_site 320 140 minecraft:grass_block
+feature_check 320 140 patch_white_trillium "$TRILLIUM_WANT" simple_block_trillium
+
+# One more already-carried feature, not asserted by any earlier leg: a seventh
+# `minecraft:simple_block` member. `dorcel` is a simple_block whose
+# `to_place` is the port's own `regions_unexplored:dorcel`; the block's
+# declaration is the `minecraft:poppy` template (block behaviour is not
+# carried), so grass is its survival support. It is an inverted assertion
+# too, so the SELFTEST=1 leg would fail on it by name after the first one: it
+# asks the feature for a block it never places (`minecraft:diamond_block`), so
+# the fill count stays 0.
+DORCEL_WANT=regions_unexplored:dorcel
+[ "$SELFTEST" = 1 ] && DORCEL_WANT=minecraft:diamond_block
+feature_site 380 140 minecraft:grass_block
+feature_check 380 140 dorcel "$DORCEL_WANT" simple_block_dorcel
+
+# One more already-carried feature, not asserted by any earlier leg: a sixth
+# `minecraft:simple_block` member. `patch_daisy` is a simple_block whose
+# `to_place` is the port's own `regions_unexplored:daisy`; the block's
+# declaration is the `minecraft:poppy` template (block behaviour is not
+# carried), so grass is its survival support. It is the first inverted
+# assertion this run, so the SELFTEST=1 leg fails on it by name: it asks the
+# feature for a block it never places (`minecraft:diamond_block`), so the fill
+# count stays 0.
+DAISY_WANT=regions_unexplored:daisy
+[ "$SELFTEST" = 1 ] && DAISY_WANT=minecraft:diamond_block
+feature_site 380 120 minecraft:grass_block
+feature_check 380 120 patch_daisy "$DAISY_WANT" simple_block_daisy
+
+# One more already-carried feature, not asserted by any earlier leg: a fifth
+# `minecraft:simple_block` member. `meadow_sage` is a simple_block whose
+# `to_place` is the port's own `regions_unexplored:meadow_sage[half=lower]`; the
+# block's declaration is the `minecraft:poppy` template (block behaviour is not
+# carried), so grass is its survival support. It is the first inverted
+# assertion this run, so the SELFTEST=1 leg fails on it by name: it asks the
+# feature for a block it never places (`minecraft:diamond_block`), so the fill
+# count stays 0.
+MEADOWSAGE_WANT=regions_unexplored:meadow_sage
+[ "$SELFTEST" = 1 ] && MEADOWSAGE_WANT=minecraft:diamond_block
+feature_site 380 100 minecraft:grass_block
+feature_check 380 100 meadow_sage "$MEADOWSAGE_WANT" simple_block_meadowsage
+
+# One more already-carried feature, not asserted by any earlier leg: a fourth
+# `minecraft:simple_block` member. `day_lily` is a simple_block whose
+# `to_place` is the port's own `regions_unexplored:day_lily[half=lower]`; the
+# block's declaration is the `minecraft:poppy` template (block behaviour is not
+# carried), so grass is its survival support. It is the first inverted
+# assertion this run, so the SELFTEST=1 leg fails on it by name: it asks the
+# feature for a block it never places (`minecraft:diamond_block`), so the fill
+# count stays 0.
+DAYLILY_WANT=regions_unexplored:day_lily
+[ "$SELFTEST" = 1 ] && DAYLILY_WANT=minecraft:diamond_block
+feature_site 360 140 minecraft:grass_block
+feature_check 360 140 day_lily "$DAYLILY_WANT" simple_block_daylily
+
+# One more already-carried feature, not asserted by any earlier leg: a third
+# `minecraft:simple_block` member. `white_snowbelle` is a simple_block whose
+# `to_place` is the port's own `regions_unexplored:white_snowbelle` (the
+# `minecraft:poppy` template, so grass is its survival support); `aster` and
+# `barrel_cactus` were the family's only asserted members. It is an inverted
+# assertion too: SELFTEST=1 asks the feature for a block it never places
+# (`minecraft:diamond_block`), so the fill count stays 0. The default leg pairs
+# that inversion in-run: after the positive count, the same box is filled
+# against `minecraft:diamond_block` and must answer `No blocks were filled`.
+SNOWBELLE_WANT=regions_unexplored:white_snowbelle
+[ "$SELFTEST" = 1 ] && SNOWBELLE_WANT=minecraft:diamond_block
+feature_site 340 100 minecraft:grass_block
+feature_check 340 100 white_snowbelle "$SNOWBELLE_WANT" simple_block_snowbelle
+counter=$(ctl command "fill 330 79 90 350 96 110 minecraft:air replace minecraft:diamond_block" \
+      | jq -r '.chat[0] // ""')
+echo "  simple_block_snowbelle counterfactual: minecraft:diamond_block -> $counter"
+grep -q 'No blocks were filled' <<<"$counter" \
+    || fail "simple_block_snowbelle: the diamond_block counterfactual filled blocks ($counter)"
+
+# One more already-carried feature, not asserted by any earlier leg: a second
+# `minecraft:simple_block` member. `barrel_cactus` is a simple_block whose
+# `to_place` is the port's own `regions_unexplored:barrel_cactus`; `aster` was
+# the family's only asserted member. The block's declaration is the
+# `minecraft:poppy` template (block behaviour is not carried), so its survival
+# support is grass/dirt, not the sand a real cactus would want. It is the second
+# inverted assertion, so the SELFTEST=1 leg would fail on it by name: it asks the
+# feature for a block it never places (`minecraft:diamond_block`), so the fill
+# count stays 0.
+CACTUS_WANT=regions_unexplored:barrel_cactus
+[ "$SELFTEST" = 1 ] && CACTUS_WANT=minecraft:diamond_block
+feature_site 180 120 minecraft:grass_block
+feature_check 180 120 barrel_cactus "$CACTUS_WANT" simple_block_cactus
+
+# One more already-carried feature, not asserted by any earlier leg: the third
+# disk feature. `disk_gravel` is a `minecraft:disk` whose fallback state is
+# `minecraft:gravel` and whose target list names `minecraft:dirt`, grass and the
+# port's own peat/silt ground blocks; `disk_clay` and `disk_sand` were already
+# proven, the gravel sibling was not. SELFTEST=1 also inverts it: it asks the
+# feature for a block it never places (`minecraft:diamond_block`), so the fill
+# count stays 0.
+GRAVEL_WANT=minecraft:gravel
+[ "$SELFTEST" = 1 ] && GRAVEL_WANT=minecraft:diamond_block
+feature_site 300 120 minecraft:dirt
+feature_check 300 120 disk_gravel "$GRAVEL_WANT" disk_gravel
+
+# One more already-carried feature, not asserted by any earlier leg: the second
+# `waterlogged_vegetation_patch` feature. `moss_patch_with_water` is the
+# `mineral_pool` sibling: a floor-surface patch whose ground state is
+# `minecraft:moss_block` over `#minecraft:lush_ground_replaceable` (grass is in
+# that tag through `#minecraft:moss_replaceable`), at a uniform 4-7 radius and
+# depth 3. It is one of the 136 placed features (no `kept` line in
+# upgrade-features-report.log), and the pin decodes the type
+# (horizon-world `feature_graph.rs:582`, `vegetation.rs:63`), so the family's
+# decoder is already proven by `mineral_pool`; this leg proves the second
+# member places. SELFTEST=1 asks it for a block it never places
+# (`minecraft:diamond_block`), so the fill count stays 0 and the leg fails.
+MOSS_WANT=minecraft:moss_block
+[ "$SELFTEST" = 1 ] && MOSS_WANT=minecraft:diamond_block
+feature_site 320 120 minecraft:grass_block
+feature_check 320 120 moss_patch_with_water "$MOSS_WANT" waterlogged_vegetation_patch_moss
+
+# One more already-carried feature, not asserted by any earlier leg: the second
+# disk feature. `disk_sand` is a `minecraft:disk` whose fallback state is
+# `minecraft:sand` and whose target list includes `minecraft:dirt`; `disk_clay`
+# was already proven, the sand sibling was not. SELFTEST=1 asks it for a block
+# it never places (`minecraft:diamond_block`), so the fill count stays 0.
+SAND_WANT=minecraft:sand
+[ "$SELFTEST" = 1 ] && SAND_WANT=minecraft:diamond_block
+feature_site 340 120 minecraft:dirt
+feature_check 340 120 disk_sand "$SAND_WANT" disk_sand
+
+# One more already-carried feature, not asserted by any earlier leg: the second
+# huge mushroom. `giant_red_mushroom` was converted to vanilla's
+# `minecraft:huge_red_mushroom` (mycelium is in its can_place_on tag); the
+# brown sibling was already proven, the red one was not. SELFTEST=1 asks for a
+# block the feature never places, so the fill count stays 0 and the leg fails.
+MUSHROOM_WANT=minecraft:red_mushroom_block
+[ "$SELFTEST" = 1 ] && MUSHROOM_WANT=minecraft:diamond_block
+feature_site 360 120 minecraft:mycelium
+feature_check 360 120 giant_red_mushroom "$MUSHROOM_WANT" huge_mushroom_red
+
 # The differential: a feature whose type is the mod's own Java class never
 # reaches the registry, so the same command fails. This is what the conversion
 # bought — the converted ids above place, the kept ones do not.
@@ -607,7 +1338,7 @@ ctl setblock 90 80 70 regions_unexplored:bogus_block >/dev/null 2>&1 || true
 [ "$(block_state 90 80 70)" = "minecraft:air" ] || fail "regions_unexplored:bogus_block became a block"
 echo "unknown block/item ids are refused"
 
-echo "PASS: the level opens with 71/71 carried biomes registered and their 26.3 attributes (sky colour, background music, natural_mob_spawns) read, and a RU biome id resolves while an unknown id is refused; 844/844 block ids bind; 88 sign states, 27 leaves, 33 saplings, 4 multiface, 9 petal covers, 3 pointed, 10 snowy, 2 farmland and 14 single-state blocks bind their patched states; 10 items give; 4 recipes craft (incl. #c:yellow_dyes, #c:glass and a restored recipe) while their controls stay empty; the 307 carried configured features register and one per converted family places its block (tree, random_patch, flower, simple_block, disk, huge mushroom, ore, bamboo, waterlogged_vegetation_patch, block_blob, random_selector), the vanilla oak control places, and a kept Java-type feature does not; unknown ids are refused"
+echo "PASS: the level opens with 71/71 carried biomes registered and their 26.3 attributes (sky colour, background music, natural_mob_spawns) read, and a RU biome id resolves while an unknown id is refused; 844/844 block ids bind; 88 sign states, 27 leaves, 33 saplings, 4 multiface, 9 petal covers, 3 pointed, 10 snowy, 2 farmland and 14 single-state blocks bind their patched states; 10 items give; 4 recipes craft (incl. #c:yellow_dyes, #c:glass and a restored recipe) while their controls stay empty; the 307 carried configured features register and one per converted family places its block (tree, random_patch, flower, simple_block, disk, huge mushroom, ore, bamboo, waterlogged_vegetation_patch, block_blob, random_selector), the second simple_block feature barrel_cactus places regions_unexplored:barrel_cactus, the third simple_block feature white_snowbelle places regions_unexplored:white_snowbelle while its diamond_block counterfactual counts 0, the fourth simple_block feature day_lily places regions_unexplored:day_lily, the fifth simple_block feature meadow_sage places regions_unexplored:meadow_sage, the sixth simple_block feature daisy (via patch_daisy) places regions_unexplored:daisy, the seventh simple_block feature dorcel places regions_unexplored:dorcel, the eighth simple_block feature patch_white_trillium places regions_unexplored:white_trillium, the ninth simple_block feature brimwood_shrub places regions_unexplored:brimwood_shrub, the tenth simple_block feature patch_barley places regions_unexplored:barley, the eleventh simple_block feature patch_hyssop places regions_unexplored:hyssop, the twelfth simple_block feature patch_tsubaki places regions_unexplored:tsubaki, the thirteenth simple_block feature patch_brimsprout places regions_unexplored:brimsprout, the fourteenth simple_block feature patch_hibiscus places regions_unexplored:hibiscus, the fifteenth simple_block feature patch_mallow places regions_unexplored:mallow, the sixteenth simple_block feature patch_waratah places regions_unexplored:waratah, the seventeenth simple_block feature patch_ashen_grass places regions_unexplored:ashen_grass, the second disk feature disk_sand places minecraft:sand, the third disk feature disk_gravel places minecraft:gravel, the second huge mushroom giant_red_mushroom places minecraft:red_mushroom_block, the second waterlogged_vegetation_patch moss_patch_with_water places minecraft:moss_block, the twenty-first simple_block feature patch_cobalt_earlight places regions_unexplored:cobalt_earlight, the twenty-second simple_block feature patch_cave_hyssop places regions_unexplored:cave_hyssop, the twenty-third simple_block feature patch_wilting_trillium places regions_unexplored:wilting_trillium, the thirty-fourth simple_block feature patch_snow_grass places regions_unexplored:frozen_grass, the thirty-fifth simple_block feature patch_salmonberry_bush places regions_unexplored:salmonberry_bush, the vanilla oak control places, and a kept Java-type feature does not; unknown ids are refused"
 
 [ "$NEGATIVE" = 1 ] || exit 0
 echo "NEGATIVE: the deliberately false smouldering assertion should have failed the run"

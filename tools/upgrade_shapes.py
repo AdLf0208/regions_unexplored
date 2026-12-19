@@ -60,10 +60,23 @@ CONTENT = ROOT / "content" / "carry"
 NS = "regions_unexplored"
 
 #: The cached ATM10 jar, the artefact every carried file comes from.
-DEFAULT_JAR = (
-    ROOT.parent / "_shared/carry-work" / NS
-    / "regions_unexplored-neoforge-1.21.1-0.5.9.jar"
-)
+JAR_NAME = "regions_unexplored-neoforge-1.21.1-0.5.9.jar"
+
+
+def default_jar() -> pathlib.Path:
+    """The jar wherever the layout keeps it.
+
+    The port tree has it at `_shared/carry-work/<ns>/<jar>`; the hosted
+    workflow template caches it at `_shared/carry-work/<ns>/jars/<jar>` and
+    `_shared/licence-cache/<jar>` instead, so every reader searches all three
+    (the first path stays the answer when none exists, for its error message).
+    """
+    candidates = (
+        ROOT.parent / "_shared" / "carry-work" / NS / JAR_NAME,
+        ROOT.parent / "_shared" / "carry-work" / NS / "jars" / JAR_NAME,
+        ROOT.parent / "_shared" / "licence-cache" / JAR_NAME,
+    )
+    return next((path for path in candidates if path.is_file()), candidates[0])
 
 #: 1.21.1 `effects` colour keys 26.3 keeps in `effects`, as `#rrggbb`.
 TINT_COLOURS = ("water_color", "foliage_color", "grass_color", "dry_foliage_color")
@@ -256,6 +269,14 @@ def convert_predicate(entry: dict, where: str) -> dict:
 def convert_advancement(data: dict) -> dict:
     """A carried 1.21.1 advancement in the shape 26.3 reads (idempotent)."""
     converted = copy.deepcopy(data)
+    # 26.3 only accepts `display.background` on a root advancement (one with
+    # no `parent`); a carried non-root file that has it is refused whole with
+    # "Only advancement roots can have background" (measured on the 7ec3f5b
+    # Nightly: 14 regions_unexplored files were skipped). The field is purely
+    # cosmetic on the root's tree screen, so it is dropped, never the parent.
+    display = converted.get("display")
+    if "parent" in converted and isinstance(display, dict):
+        display.pop("background", None)
     for name, criterion in (converted.get("criteria") or {}).items():
         conditions = criterion.get("conditions")
         if not isinstance(conditions, dict):
@@ -304,6 +325,9 @@ def legacy_reasons(data: dict) -> list[str]:
 def advancement_reasons(data: dict) -> list[str]:
     """Why a carried advancement is not yet in 26.3's shape (empty when it is)."""
     reasons = []
+    display = data.get("display")
+    if "parent" in data and isinstance(display, dict) and "background" in display:
+        reasons.append("a non-root advancement has `display.background`, which 26.3 refuses")
     for name, criterion in (data.get("criteria") or {}).items():
         conditions = criterion.get("conditions")
         if not isinstance(conditions, dict):
@@ -415,12 +439,15 @@ def main(argv: list[str] | None = None) -> int:
                       help="verify every carried file; exit 1 on any problem")
     mode.add_argument("--write", action="store_true", help="convert the carried files in place")
     parser.add_argument("--content", type=pathlib.Path, default=CONTENT)
-    parser.add_argument("--jar", type=pathlib.Path, default=DEFAULT_JAR,
-                        help="the cached jar, for the biome cross-check")
+    parser.add_argument("--jar", type=pathlib.Path, default=None,
+                        help="the cached jar, for the biome cross-check "
+                             "(default: the first of the layout's cache paths)")
     parser.add_argument("--no-jar", action="store_true", help="skip the artefact cross-check")
     parser.add_argument("--biomes", type=int, default=71)
     parser.add_argument("--advancements", type=int, default=671)
     args = parser.parse_args(argv)
+    if args.jar is None:
+        args.jar = default_jar()
 
     if not args.content.is_dir():
         print(f"{args.content} is not a content tree", file=sys.stderr)
