@@ -20,16 +20,11 @@ from pathlib import Path
 
 import upgrade_features
 import upgrade_shapes
+import audit_states
 
 PORT = Path(__file__).resolve().parent.parent
 CONTENT = Path(os.environ.get("RU_CONTENT", PORT / "content" / "carry"))
-JAR = Path(
-    os.environ.get(
-        "RU_JAR",
-        PORT.parent / "_shared" / "carry-work" / "regions_unexplored"
-        / "regions_unexplored-neoforge-1.21.1-0.5.9.jar",
-    )
-)
+JAR = Path(os.environ.get("RU_JAR") or upgrade_shapes.default_jar())
 PREPARED = Path(
     os.environ.get("HORIZON_RES", "/home/adlf/Desktop/horizon/.local/horizon-client/26.3")
 )
@@ -76,6 +71,17 @@ def main() -> int:
     }
     bad_tpl = [n for n, d in decls.items() if d.get("template") not in facts]
     check(not bad_tpl, f"templates: every declaration names a prepared 26.3 block ({bad_tpl[:5]})")
+
+    # Every blockstate names states its block must actually have: a variant
+    # keyed on a property the declaration does not give the block matches no
+    # real state and nothing renders (the salmonberry frames of 50542340010).
+    state_problems = audit_states.check_tree(CONTENT, PREPARED)
+    if state_problems:
+        fail(f"block states: {len(state_problems)} blockstate/declaration mismatch(es): "
+             f"{state_problems[0]}")
+    else:
+        ok(f"block states: every blockstate fits its block's declared states "
+           f"({len(audit_states.KNOWN_GAPS)} recorded known gaps)")
 
     # item definitions and block items
     items = {

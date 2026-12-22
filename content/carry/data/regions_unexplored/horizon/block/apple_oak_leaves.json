@@ -1,3 +1,18 @@
 {
-  "template": "minecraft:oak_leaves"
+  "template": "minecraft:oak_leaves",
+  "state_properties": {
+    "age": {
+      "type": "enum",
+      "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    }
+  },
+  "default_state": {
+    "age": "0"
+  }
 }

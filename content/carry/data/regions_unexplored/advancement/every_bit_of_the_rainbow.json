@@ -1,5 +1,4 @@
 {
-  "parent": "regions_unexplored:pioneer",
   "criteria": {
     "black_snowbelle": {
       "conditions": {
@@ -163,7 +162,6 @@
     }
   },
   "display": {
-    "background": "regions_unexplored:textures/gui/advancements/backgrounds/argillite.png",
     "description": {
       "translate": "advancements.regions_unexplored.every_bit_of_the_rainbow.description"
     },
@@ -175,6 +173,7 @@
       "translate": "advancements.regions_unexplored.every_bit_of_the_rainbow.title"
     }
   },
+  "parent": "regions_unexplored:pioneer",
   "requirements": [
     [
       "white_snowbelle"

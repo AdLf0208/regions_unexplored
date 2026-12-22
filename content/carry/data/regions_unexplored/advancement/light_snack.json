@@ -1,5 +1,4 @@
 {
-  "parent": "regions_unexplored:eternal_expedition",
   "criteria": {
     "earlight": {
       "conditions": {
@@ -11,7 +10,6 @@
     }
   },
   "display": {
-    "background": "regions_unexplored:textures/gui/advancements/backgrounds/argillite.png",
     "description": {
       "translate": "advancements.regions_unexplored.light_snack.description"
     },
@@ -23,6 +21,7 @@
       "translate": "advancements.regions_unexplored.light_snack.title"
     }
   },
+  "parent": "regions_unexplored:eternal_expedition",
   "requirements": [
     [
       "earlight"

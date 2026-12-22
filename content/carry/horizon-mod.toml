@@ -2,7 +2,7 @@
 # Licence: MIT
 id = "regions_unexplored"
 name = "Regions Unexplored"
-version = "0.5.9"
+version = "0.5.12"
 api = "0.2"
 side = "both"
 capabilities = ["registries"]

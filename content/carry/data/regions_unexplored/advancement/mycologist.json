@@ -1,5 +1,4 @@
 {
-  "parent": "regions_unexplored:parent",
   "criteria": {
     "blue_bioshroom": {
       "conditions": {
@@ -43,7 +42,6 @@
     }
   },
   "display": {
-    "background": "regions_unexplored:textures/gui/advancements/backgrounds/argillite.png",
     "description": {
       "translate": "advancements.regions_unexplored.mycologist.description"
     },
@@ -55,6 +53,7 @@
       "translate": "advancements.regions_unexplored.mycologist.title"
     }
   },
+  "parent": "regions_unexplored:parent",
   "requirements": [
     [
       "blue_bioshroom"

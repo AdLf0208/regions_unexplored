@@ -1,7 +1,7 @@
 # Regions Unexplored for Horizon
 
 A content port of **Regions Unexplored 0.5.9** (`regions_unexplored`, MIT) to
-Minecraft Java **26.3** on Horizon's SDK `0b14f8acfd97fa2c750e42795249dcc981178ca4`
+Minecraft Java **26.3** on Horizon's SDK at the campaign pin `7ec3f5b46c2cd06bff377e8080bffef3e7edff19`
 (package format 6, `api = "0.2"`).
 
 - Upstream: <https://github.com/Apollounknowndev/RegionsUnexplored>

@@ -190,6 +190,55 @@ SPECIAL: dict[str, dict] = {
     },
 }
 
+# Two-block plants: the jar's blockstate keys on `half=lower/upper` and the
+# block's model is a cross, so it is a double plant. `minecraft:tall_grass`
+# carries exactly that `half` state and the upper/lower relationship; the
+# one-block cross templates the carry guessed (poppy, short grass) have no
+# `half` at all, and the stairs template it guessed for four of them has
+# `bottom/top` instead of `lower/upper`. Decided per block from the jar's
+# blockstate (each of these names `half`), the same template the port already
+# uses for `dusktrap` and `sandy_tall_grass`.
+DOUBLE_PLANTS: tuple[str, ...] = (
+    # The shrubs, grasses and flowers carried as one-block crosses.
+    "acacia_shrub", "ashen_shrub", "baobab_shrub", "barley", "birch_shrub",
+    "blackwood_shrub", "bladed_tall_grass", "blue_magnolia_shrub",
+    "brimwood_shrub", "cattail", "cherry_shrub", "corpse_flower",
+    "cypress_shrub", "dark_oak_shrub", "day_lily", "dead_pine_shrub",
+    "dead_shrub", "enchanted_birch_shrub", "eucalyptus_shrub",
+    "flowering_shrub", "glister_spire", "golden_larch_shrub",
+    "joshua_shrub", "jungle_shrub", "kapok_shrub", "larch_shrub",
+    "magnolia_shrub", "mangrove_shrub", "maple_shrub", "mauve_shrub",
+    "meadow_sage", "mycotoxic_daisy", "oak_shrub", "orange_maple_shrub",
+    "palm_shrub", "pine_shrub", "pink_magnolia_shrub", "red_maple_shrub",
+    "redwood_shrub", "silver_birch_shrub", "socotra_shrub", "spruce_shrub",
+    "steppe_tall_grass", "tall_blue_bioshroom", "tall_cobalt_earlight",
+    "tall_green_bioshroom", "tall_pink_bioshroom", "tall_yellow_bioshroom",
+    "white_magnolia_shrub", "willow_shrub", "windswept_grass",
+    # The four the carry guessed as stairs from their `half` property.
+    "elephant_ear", "glister_bulb", "large_prismarite_cluster", "tassel",
+)
+
+# Blocks whose jar blockstate names a state no template has: the state set is
+# declared on the chosen template (the same `state_properties` mechanism the
+# SPECIAL blocks below use), with the default the jar's blockstate expects.
+# tools/audit_states.py checks every declaration against its blockstate.
+STATE_ADD: dict[str, dict] = {
+    # SalmonBerryBushBlock: AGE_3 (`age=0..3`), read upstream. The poppy is the
+    # cross-shaped plant the carry chose; the age only selects the stage model.
+    "salmonberry_bush": {
+        "template": "minecraft:poppy",
+        "state": {"age": {"type": "enum", "values": ["0", "1", "2", "3"]}},
+        "default": {"age": "0"},
+    },
+    # AppleOakLeavesBlock: the fruiting stages `age=0..4`; the leaves template
+    # keeps distance/persistent/waterlogged and the age selects the stage model.
+    "apple_oak_leaves": {
+        "template": "minecraft:oak_leaves",
+        "state": {"age": {"type": "enum", "values": ["0", "1", "2", "3", "4"]}},
+        "default": {"age": "0"},
+    },
+}
+
 # Wrong guesses the name alone settles (each is the vanilla block the upstream
 # class copies or the nearest same-material vanilla block).
 NAMED: dict[str, str] = {
@@ -232,6 +281,11 @@ NAMED: dict[str, str] = {
     "hanging_earlight_plant": "minecraft:poppy",
     "hyacinth_bloom": "minecraft:poppy",
     "blackstone_cluster": "minecraft:stone",
+    # Six-way `facing` crystal (the blockstate keys facing=up/down/east/...):
+    # the pumpkin template the carry guessed has only the four horizontal
+    # facings. Amethyst cluster is the crystal template the port already uses
+    # for prismarite_cluster, with facing down/east/north/south/up/west.
+    "blue_crystalite": "minecraft:amethyst_cluster",
 }
 
 PLANT_TEMPLATES = {
@@ -340,8 +394,8 @@ def main() -> int:
         decl: dict | None = None
         reason = ""
 
-        if name in SPECIAL:
-            spec = SPECIAL[name]
+        if name in SPECIAL or name in STATE_ADD:
+            spec = SPECIAL.get(name) or STATE_ADD[name]
             decl = {"template": spec["template"]}
             state = dict(spec.get("state", {}))
             if "cactus_shape" in state and not state["cactus_shape"]["values"]:
@@ -352,7 +406,11 @@ def main() -> int:
                 decl["default_state"] = spec["default"]
             if spec.get("random_ticks") is False:
                 decl.setdefault("properties", {})["random_ticks"] = False
-            reason = "left out by the carry (own state set)"
+            reason = (
+                "state set declared on the template"
+                if name in STATE_ADD
+                else "left out by the carry (own state set)"
+            )
         else:
             for suffix in SIGN_SUFFIXES:
                 if name.endswith(suffix):
@@ -409,6 +467,9 @@ def main() -> int:
                 "default_state": {"stage": "0"},
             }
             reason = "sapling: stage declared, no wrong-species growth"
+        if decl is None and name in DOUBLE_PLANTS:
+            decl = {"template": "minecraft:tall_grass"}
+            reason = "two-block plant: tall_grass half"
         if decl is None and parent in PLANT_TEMPLATES:
             decl = {"template": PLANT_TEMPLATES[parent]}
             reason = "plant: cross shape instead of a cube"

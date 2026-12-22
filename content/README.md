@@ -1,7 +1,7 @@
 # Regions Unexplored for Horizon
 
 A content port of **Regions Unexplored 0.5.9** (`regions_unexplored`, MIT) to
-Minecraft Java **26.3** on Horizon's SDK `0b14f8acfd97fa2c750e42795249dcc981178ca4`
+Minecraft Java **26.3** on Horizon's SDK at the campaign pin `7ec3f5b46c2cd06bff377e8080bffef3e7edff19`
 (package format 6, `api = "0.2"`).
 
 - Upstream: <https://github.com/Apollounknowndev/RegionsUnexplored>
@@ -42,6 +42,11 @@ upgraded to 26.3's formats — plus the world data:
   generated terrain.
 
 ## What is not carried
+
+Every served blockstate fits its block's declared states (`tools/audit_states.py`
+is a gate): the 55 two-block plants use the double-plant template (their
+`half=lower/upper` was previously refused), the fruiting `apple_oak_leaves`
+declares its `age`, and `blue_crystalite` uses a six-way crystal template.
 
 Block and item behaviour (data tier): 105 blocks with code behaviour keep their
 template's behaviour only, item components are not carried, and the 9 wolf
